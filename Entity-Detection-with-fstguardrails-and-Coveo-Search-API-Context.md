@@ -2,7 +2,7 @@ Entity Detection with `fstguardrails` & Coveo Search Context
 ![fstguardrails](https://img.shields.io/badge/lib-fstguardrails-2ea44f)
 ![Coveo](https://img.shields.io/badge/platform-Coveo%20Search%20API-1372ec)
 [![Audience](https://img.shields.io/badge/audience-Coveo%20developers-blueviolet)]()
-> **TL;DR** — Run [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) in front of the search box to extract entities from the user's query, then forward them as Coveo Search API **`context`** values. The query pipeline reads `$context.*` to filter, boost, route, and personalize results — turning free text into structured intent.
+> 📚 Run [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) in front of the search box to extract entities from the user's query, then forward them as Coveo Search API **`context`** values. The query pipeline reads `$context.*` to filter, boost, route, and personalize results — turning free text into structured intent.
 ---
 📚 Table of Contents
 Overview
