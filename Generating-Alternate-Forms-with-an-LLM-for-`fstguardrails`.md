@@ -2,7 +2,7 @@
 
 **Library:** [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) · **Engine:** [Apache Solr](https://solr.apache.org/) · **Audience:** Search engineers
 
-> **TL;DR** — A Solr engineer's playbook for using an LLM to expand a small "seed" vocabulary into a rich gazetteer of **alternate forms** (synonyms, abbreviations, plurals, misspellings, locale variants) that [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) can compile into an FST. The same generated list doubles as a Solr `synonyms.txt`, so query-time recall in Solr and entity recognition in your client stay in lockstep.
+> 📚 A Solr engineer's playbook for using an LLM to expand a small "seed" vocabulary into a rich gazetteer of **alternate forms** (synonyms, abbreviations, plurals, misspellings, locale variants) that [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) can compile into an FST. The same generated list doubles as a Solr `synonyms.txt`, so query-time recall in Solr and entity recognition in your client stay in lockstep.
 
 ---
 
