@@ -15,7 +15,7 @@ We have since introduced **FSTGuardrails** a lightweight Java library built on t
 
 **The Problem It Solves**
 
-Before a query reaches an embedding model or an LLM, several questions can — and should — be answered deterministically:
+Before a query reaches an embedding model or an LLM, several questions can and should be answered deterministically:
 
 ▪ Does the input reference a known product, SKU, or entity in our catalog?
 ▪ Does the input map to an intent we already have a canonical handler for?
