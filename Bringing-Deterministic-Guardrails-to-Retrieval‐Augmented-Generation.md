@@ -4,7 +4,7 @@
 
 Over the past several months, our team has been re-evaluating the pre-processing layer of our RAG pipeline. The conclusion was straightforward: a meaningful portion of the work being delegated to large language models did not require a model at all.
 
-We have since introduced **FSTGuardrails** — a lightweight Java library built on the **Apache Lucene 9.10 Finite State Transducer (FST)** — as a deterministic guardrails and normalization layer in front of our LLM stack.
+We have since introduced **FSTGuardrails** a lightweight Java library built on the **Apache Lucene 9.10 Finite State Transducer (FST)** as a deterministic guardrails and normalization layer in front of our LLM stack.
 
 ▪ No Solr dependency
 ▪ No embedding model
