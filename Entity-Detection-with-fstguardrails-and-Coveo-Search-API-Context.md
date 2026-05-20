@@ -53,7 +53,7 @@ Free-text queries hide structure that your index already has as fields. Without 
 | Train a server-side NLU model | Heavy, slow to iterate, overkill when your vocabulary is bounded |
 
 > [!TIP]
-> FST-based detection sits in the sweet spot: **deterministic, fast, runs client-side, and updated by editing a vocabulary file**.
+> FST-based detection sits in the sweet spot: **deterministic, fast, runs at the edge, and updated by editing a vocabulary file**.
 
 ---
 
