@@ -16,10 +16,10 @@ When you prompt an LLM to "classify intent," you are not invoking a classifier. 
 
 This distinction is not pedantic. It has direct engineering consequences:
 
-- The "classification" is **non-deterministic** — the same input can complete to different labels across runs, temperatures, and model versions.
-- The label space is **soft** — the model can invent a label that isn't in your enum, or return a near-synonym.
-- The decision is **unauditable** — you cannot point to the rule that produced the label, only to a probability distribution you cannot inspect.
-- The cost is **per-token** — you pay for a model call to do what is fundamentally a lookup-and-rule problem.
+- The "classification" is **non-deterministic** the same input can complete to different labels across runs, temperatures, and model versions.
+- The label space is **soft** the model can invent a label that isn't in your enum, or return a near-synonym.
+- The decision is **unauditable** you cannot point to the rule that produced the label, only to a probability distribution you cannot inspect.
+- The cost is **per-token** you pay for a model call to do what is fundamentally a lookup-and-rule problem.
 
 The approach described here inverts the responsibility. **The FST does the recognition. A deterministic rule layer (optionally assisted by an LLM completion) derives the intent from the recognized context.** The LLM, if used at all, is used for what it is genuinely good at — fluent completion over a context that has already been structured for it — not for a classification job it only simulates.
 
@@ -67,18 +67,18 @@ This is exactly what FSTGuardrails gives you. Each match returns:
 | Field      | Role in intent derivation                                         |
 |------------|------------------------------------------------------------------|
 | `surface`  | The exact text that matched                                      |
-| `type`     | The dictionary it came from — your entity/signal *category*       |
-| `output`   | The canonical token — what the rule layer keys on                |
+| `type`     | The dictionary it came from your entity/signal *category*       |
+| `output`   | The canonical token what the rule layer keys on                |
 | `id`       | Stable id for joining to catalog data                           |
 | `start`/`end` | Offsets — so you know proximity and ordering of signals        |
 
-By maintaining separate CSV dictionaries — `actions.csv`, `products.csv`, `machine_families.csv`, `order_signals.csv`, and so on — every match is pre-categorized by `type`. The tagger is, in effect, a fast deterministic NER engine.
+By maintaining separate CSV dictionaries `actions.csv`, `products.csv`, `machine_families.csv`, `order_signals.csv`, and so on — every match is pre-categorized by `type`. The tagger is, in effect, a fast deterministic NER engine.
 
 ---
 
 ## 4. From tags to context
 
-After a single pass, you have a list of typed, canonicalized tags. The next step is to assemble them into a **context object** — a structured representation of what the message is *about*, independent of how it was phrased.
+After a single pass, you have a list of typed, canonicalized tags. The next step is to assemble them into a **context object** a structured representation of what the message is *about*, independent of how it was phrased.
 
 Example. Input:
 
@@ -116,7 +116,7 @@ This context is **deterministic, compact, and auditable.** It is also a far bett
 
 There are three tiers, and you should always try them in this order.
 
-### Tier 1 — Direct deterministic mapping (no LLM)
+### Tier 1 Direct deterministic mapping (no LLM)
 
 Many utterances resolve outright. If the context contains `intent_phrase:STATUS`, the intent is `ORDER_STATUS`. Done. No model call. This is where the majority of well-defined production traffic should land, and it costs effectively nothing.
 
@@ -128,7 +128,7 @@ if context.actions contains "AVAILABILITY"
 
 ### Tier 2 — Rule composition over the context
 
-When a single signal isn't enough, compose. An action plus an entity type plus a constraint yields an intent. These are explicit rules you write, version, and test — not a prompt you hope behaves.
+When a single signal isn't enough, compose. An action plus an entity type plus a constraint yields an intent. These are explicit rules you write, version, and test not a prompt you hope behaves.
 
 ```text
 CANCEL + entity(subscription)        → CANCEL_SUBSCRIPTION
@@ -138,9 +138,9 @@ CHECK  + entity(product) + "price"   → PRICE_QUOTE
 
 Because the inputs are canonical tokens, these rules are stable across paraphrases. "cancel my sub", "I'd like to cancel the subscription", and "kill my plan" all normalize to the same `CANCEL + subscription` context (provided your dictionaries cover the surface forms).
 
-### Tier 3 — LLM completion over the structured context (only when ambiguous)
+### Tier 3 LLM completion over the structured context (only when ambiguous)
 
-Only the genuinely ambiguous remainder reaches the model. And here is the important framing: **you are still not asking the LLM to detect intent.** You are giving it a structured context and asking it to *complete* the most probable intent token *given that context* — a task you have deliberately set up to make the correct completion the most probable one.
+Only the genuinely ambiguous remainder reaches the model. And here is the important framing: **you are still not asking the LLM to detect intent.** You are giving it a structured context and asking it to *complete* the most probable intent token *given that context* a task you have deliberately set up to make the correct completion the most probable one.
 
 A prompt in this tier looks like:
 
@@ -201,11 +201,11 @@ The quality of derived intent is bounded by the quality of your NER dictionaries
 
 ## 9. When you still need the LLM
 
-This approach does not eliminate the model — it relocates it to where it adds value:
+This approach does not eliminate the model it relocates it to where it adds value:
 
 - **Genuinely novel phrasing** not covered by any dictionary and not composable from known signals.
 - **Disambiguation** between two plausible intents given a recognized context (Tier 3).
-- **Slot-filling and response generation** *after* the intent is known — drafting the natural-language reply, which is a true completion task.
+- **Slot-filling and response generation** *after* the intent is known drafting the natural-language reply, which is a true completion task.
 
 The principle throughout: **let the deterministic layer decide *what* the user wants; let the LLM help *phrase the response* and *resolve the residual ambiguity* — never let it be the system of record for the intent itself.**
 
@@ -214,7 +214,7 @@ The principle throughout: **let the deterministic layer decide *what* the user w
 ## 10. Summary
 
 - An LLM performs completion, not classification; "intent detection" by prompt is completion that happens to land on a label.
-- FSTGuardrails provides fast, deterministic NER — typed, canonicalized tags with offsets.
+- FSTGuardrails provides fast, deterministic NER typed, canonicalized tags with offsets.
 - Those tags assemble into a structured context that is auditable and paraphrase-robust.
 - Intent is derived from that context: deterministically where possible, by rule composition next, and by constrained LLM completion only for the ambiguous tail.
 - The result is faster, cheaper, auditable, and debuggable — and it uses the LLM honestly, for what it actually does.
