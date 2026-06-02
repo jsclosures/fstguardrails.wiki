@@ -1,4 +1,4 @@
-# Intent Detection via NER Tagging — Letting the FST Build Context, Not the LLM
+# Intent Detection via NER Tagging Letting the FST Build Context, Not the LLM
 
 > Using FSTGuardrails as a Named-Entity Recognition (NER) layer to assemble a structured context, then deriving intent from that context — rather than asking a language model to "detect" an intent it is not actually built to detect.
 
