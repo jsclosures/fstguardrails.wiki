@@ -21,7 +21,7 @@ This distinction is not pedantic. It has direct engineering consequences:
 - The decision is **unauditable** you cannot point to the rule that produced the label, only to a probability distribution you cannot inspect.
 - The cost is **per-token** you pay for a model call to do what is fundamentally a lookup-and-rule problem.
 
-The approach described here inverts the responsibility. **The FST does the recognition. A deterministic rule layer (optionally assisted by an LLM completion) derives the intent from the recognized context.** The LLM, if used at all, is used for what it is genuinely good at — fluent completion over a context that has already been structured for it — not for a classification job it only simulates.
+The approach described here inverts the responsibility. **The FST does the recognition. A deterministic rule layer (optionally assisted by an LLM completion) derives the intent from the recognized context.** The LLM, if used at all, is used for what it is genuinely good at fluent completion over a context that has already been structured for it not for a classification job it only simulates.
 
 ---
 
@@ -58,7 +58,7 @@ Intent does not exist in a vacuum. An intent is almost always a **verb (or actio
 | "track my order #1234"                 | track         | order (`ORDER_ID`)       | `ORDER_STATUS`       |
 | "is the 320 excavator in stock"        | in stock      | 320 excavator (`MACHINE`)| `CHECK_AVAILABILITY` |
 | "cancel the LLM subscription"          | cancel        | LLM (`PRODUCT`)          | `CANCEL_SUBSCRIPTION`|
-| "where's my refund"                    | refund        | — (`MONEY`)              | `REFUND_STATUS`      |
+| "where's my refund"                    | refund        | (`MONEY`)              | `REFUND_STATUS`      |
 
 The insight is that **if you recognize the action signals and the entities, the intent is usually a deterministic function of the two.** You don't need a model to "understand" the sentence; you need to identify its components and apply a mapping.
 
@@ -70,9 +70,9 @@ This is exactly what FSTGuardrails gives you. Each match returns:
 | `type`     | The dictionary it came from your entity/signal *category*       |
 | `output`   | The canonical token what the rule layer keys on                |
 | `id`       | Stable id for joining to catalog data                           |
-| `start`/`end` | Offsets — so you know proximity and ordering of signals        |
+| `start`/`end` | Offsets so you know proximity and ordering of signals        |
 
-By maintaining separate CSV dictionaries `actions.csv`, `products.csv`, `machine_families.csv`, `order_signals.csv`, and so on — every match is pre-categorized by `type`. The tagger is, in effect, a fast deterministic NER engine.
+By maintaining separate CSV dictionaries `actions.csv`, `products.csv`, `machine_families.csv`, `order_signals.csv`, and so on every match is pre-categorized by `type`. The tagger is, in effect, a fast deterministic NER engine.
 
 ---
 
@@ -126,7 +126,7 @@ if context.actions contains "AVAILABILITY"
    and context.entities has type in {product, machine_families} → CHECK_AVAILABILITY
 ```
 
-### Tier 2 — Rule composition over the context
+### Tier 2 Rule composition over the context
 
 When a single signal isn't enough, compose. An action plus an entity type plus a constraint yields an intent. These are explicit rules you write, version, and test not a prompt you hope behaves.
 
@@ -155,7 +155,7 @@ The model completes with one of the candidate tokens. Notice what has changed:
 
 - The label space is **constrained** to candidates you supplied from the deterministic layer.
 - The context is **pre-structured** by the FST, so the completion is heavily conditioned toward the right answer.
-- The model is doing **completion over a curated context** — its actual competency — not open-ended classification.
+- The model is doing **completion over a curated context** its actual competency not open-ended classification.
 
 This is the same operation it was always performing. We have simply stopped pretending it is classification and engineered the context so that completion is reliable.
 
@@ -173,7 +173,7 @@ This is the same operation it was always performing. We have simply stopped pret
 | Paraphrase robustness | Implicit, opaque              | Explicit, via dictionary coverage     |
 | Debuggability         | Re-prompt and hope            | Inspect tags, inspect rule fired      |
 
-The headline is in the last column. When an "ask the LLM" intent system gets it wrong, your remediation is prompt-tweaking — adjusting an opaque system you cannot inspect. When this system gets it wrong, you look at the tags it produced and the rule that fired, and you fix exactly one of: a missing dictionary entry, or a rule. The failure is *locatable*.
+The headline is in the last column. When an "ask the LLM" intent system gets it wrong, your remediation is prompt-tweaking adjusting an opaque system you cannot inspect. When this system gets it wrong, you look at the tags it produced and the rule that fired, and you fix exactly one of: a missing dictionary entry, or a rule. The failure is *locatable*.
 
 ---
 
@@ -192,7 +192,7 @@ The quality of derived intent is bounded by the quality of your NER dictionaries
 ## 8. Operational notes
 
 - **The FST pass is the hot path and it is cheap.** Run it on every message unconditionally; it is microseconds.
-- **Tiers 1 and 2 should absorb the majority of well-specified traffic.** Track the ratio of requests that never reach the LLM — it is your primary cost and latency lever.
+- **Tiers 1 and 2 should absorb the majority of well-specified traffic.** Track the ratio of requests that never reach the LLM it is your primary cost and latency lever.
 - **Log the tags and the fired rule for every request.** This is your audit trail and your debugging surface. It is the thing the LLM-classifier approach cannot give you.
 - **Treat the candidate set passed to Tier 3 as part of the contract.** Narrow candidates make the completion reliable; an open-ended "what is the intent?" reintroduces every problem you were trying to avoid.
 - **Analyzer consistency.** As always with Lucene, the analyzer that built the FST must match the analyzer applied at query time, or matches silently vanish.
@@ -207,7 +207,7 @@ This approach does not eliminate the model it relocates it to where it adds valu
 - **Disambiguation** between two plausible intents given a recognized context (Tier 3).
 - **Slot-filling and response generation** *after* the intent is known drafting the natural-language reply, which is a true completion task.
 
-The principle throughout: **let the deterministic layer decide *what* the user wants; let the LLM help *phrase the response* and *resolve the residual ambiguity* — never let it be the system of record for the intent itself.**
+The principle throughout: **let the deterministic layer decide *what* the user wants; let the LLM help *phrase the response* and *resolve the residual ambiguity* never let it be the system of record for the intent itself.**
 
 ---
 
@@ -217,7 +217,7 @@ The principle throughout: **let the deterministic layer decide *what* the user w
 - FSTGuardrails provides fast, deterministic NER typed, canonicalized tags with offsets.
 - Those tags assemble into a structured context that is auditable and paraphrase-robust.
 - Intent is derived from that context: deterministically where possible, by rule composition next, and by constrained LLM completion only for the ambiguous tail.
-- The result is faster, cheaper, auditable, and debuggable — and it uses the LLM honestly, for what it actually does.
+- The result is faster, cheaper, auditable, and debuggable and it uses the LLM honestly, for what it actually does.
 
 ---
 
@@ -225,4 +225,4 @@ The principle throughout: **let the deterministic layer decide *what* the user w
 
 - Repository: https://github.com/jsclosures/fstguardrails
 - Apache Lucene FST package: `org.apache.lucene.util.fst`
-- Companion page: *FSTGuardrails for RAG — A Lucene Developer's Guide*
+- Companion page: *FSTGuardrails for RAG A Lucene Developer's Guide*
