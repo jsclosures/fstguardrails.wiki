@@ -57,7 +57,7 @@ Intent does not exist in a vacuum. An intent is almost always a **verb (or actio
 |----------------------------------------|---------------|--------------------------|----------------------|
 | "track my order #1234"                 | track         | order (`ORDER_ID`)       | `ORDER_STATUS`       |
 | "is the 320 excavator in stock"        | in stock      | 320 excavator (`MACHINE`)| `CHECK_AVAILABILITY` |
-| "cancel the Lucene subscription"       | cancel        | Lucene (`PRODUCT`)       | `CANCEL_SUBSCRIPTION`|
+| "cancel the LLM subscription"          | cancel        | LLM (`PRODUCT`)          | `CANCEL_SUBSCRIPTION`|
 | "where's my refund"                    | refund        | — (`MONEY`)              | `REFUND_STATUS`      |
 
 The insight is that **if you recognize the action signals and the entities, the intent is usually a deterministic function of the two.** You don't need a model to "understand" the sentence; you need to identify its components and apply a mapping.
