@@ -1,4 +1,4 @@
-# Agentic Session History — Setup Prompt & Workflow
+# Agentic Session History:  Setup Prompt & Workflow
 
 A reusable prompt and convention for giving AI coding agents **persistent memory across sessions** by logging all interactions, changes, and commands to an `agentic_history` folder in your repository.
 
