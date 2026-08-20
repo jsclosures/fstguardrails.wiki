@@ -1,8 +1,8 @@
-# Java FST Guard Rails — Wiki
+# Java FST Guard Rails  Wiki
 
 A high-performance, dictionary-driven text scanning layer built on the
 **Apache Lucene 9.10 Finite State Transducer (FST)**.  
-Drop CSV files in, start the server, and tag millions of tokens per second —
+Drop CSV files in, start the server, and tag millions of tokens per second 
 no ML model, no GPU, no Solr.
 
 ---
@@ -63,7 +63,7 @@ needs to inspect raw text:
 
 ## 2. How the FST works
 
-The Lucene FST is a Finite State Transducer — a compact, read-only automaton
+The Lucene FST is a Finite State Transducer  a compact, read-only automaton
 that maps input byte sequences to output values.  The tagger builds it in three
 explicit steps at startup:
 
@@ -76,7 +76,7 @@ Step 3  TextTagger.fromIndex()  read all phrases via DirectoryReader → compile
 At query time, `tagger.tag(text)` runs the **analyzer pipeline** over the input
 (tokenizing, lowercasing, ASCII-folding, hyphen-stripping) and then walks the
 FST **arc-by-arc**, one token at a time, using a forward maximum-match
-algorithm.  There is no regex backtracking and no per-candidate hash lookup —
+algorithm.  There is no regex backtracking and no per-candidate hash lookup 
 the entire dictionary is traversed in a single linear pass regardless of how
 many phrases it contains.
 
@@ -132,7 +132,7 @@ DATA=data java -jar target/tagger.jar serve 8080
 |--------|----------|-------|----------|
 | `GET`  | `/tag?text=...` | URL-encoded text | JSON envelope |
 | `POST` | `/tag` | `{"text":"..."}` | JSON envelope |
-| `GET`  | `/health` | — | `{"status":"ok"}` |
+| `GET`  | `/health` |  | `{"status":"ok"}` |
 
 ---
 
@@ -170,7 +170,7 @@ Once connected, Claude can call the tool directly:
 | JSON-RPC method | Server response |
 |---|---|
 | `initialize` | Capabilities handshake (`protocolVersion: 2024-11-05`) |
-| `notifications/initialized` | *(none — notification, no reply)* |
+| `notifications/initialized` | *(none  notification, no reply)* |
 | `tools/list` | `tag` tool schema with JSON Schema for `text` argument |
 | `tools/call` | Tag envelope embedded in `content[].text` |
 | anything else | `-32601` method-not-found error |
@@ -205,19 +205,19 @@ Type sentences at the `>` prompt.  Commands: `dict` (list all phrases), `help`, 
 java -jar target/tagger.jar
 ```
 
-Runs all nine built-in demo sections in one pass and exits — useful as a
+Runs all nine built-in demo sections in one pass and exits  useful as a
 sanity check after building.
 
 | # | Section |
 |---|---------|
 | 1 | Building the dictionary index |
 | 2 | Basic tagging (forward maximum match) |
-| 3 | Longest-match-wins — `"New York City"` beats `"New York"` |
-| 4 | ASCII folding — `"Zürich"` matches `"Zurich"` |
-| 5 | Case-sensitive analyzer — `"US"` ≠ `"us"` |
-| 6 | Incremental updates — add entries without full rebuild |
-| 7 | Concurrent tagging — 4 threads, read-write lock |
-| 8 | Common pitfalls — analyzer mismatch, stemming, `reset()`, stop words |
+| 3 | Longest-match-wins  `"New York City"` beats `"New York"` |
+| 4 | ASCII folding  `"Zürich"` matches `"Zurich"` |
+| 5 | Case-sensitive analyzer  `"US"` ≠ `"us"` |
+| 6 | Incremental updates  add entries without full rebuild |
+| 7 | Concurrent tagging  4 threads, read-write lock |
+| 8 | Common pitfalls  analyzer mismatch, stemming, `reset()`, stop words |
 | 9 | No-match case |
 
 ---
@@ -285,7 +285,7 @@ DATA=/path/to/my/dictionaries java -jar target/tagger.jar serve 8080
 | `type` (`F_TYPE`) | Filename minus `.csv` |
 | `output` (`F_OUTPUT`) | `action` column value, or `deriveOutput(phrase)` |
 
-**Example — intent with explicit action mapping:**
+**Example  intent with explicit action mapping:**
 
 ```csv
 intent,action,response
@@ -294,7 +294,7 @@ check availability,AVAILABILITY,Checking stock
 find a dealer,DEALER_LOCATOR,Finding dealers
 ```
 
-**Example — entity list with no action column:**
+**Example  entity list with no action column:**
 
 ```csv
 machine_family
@@ -400,7 +400,7 @@ Everything lives in a single source file: `src/main/java/com/harcor/App.java`.
 
 ## 10. Analyzer pipeline
 
-The same analyzer is used at **both index time and query time** — this is
+The same analyzer is used at **both index time and query time**  this is
 critical.  A mismatch causes phrases to never match.
 
 ```
