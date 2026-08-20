@@ -4,7 +4,7 @@
 [![Coveo](https://img.shields.io/badge/platform-Coveo%20Search%20API-1372ec)](https://docs.coveo.com/)
 [![Audience](https://img.shields.io/badge/audience-Coveo%20developers-blueviolet)]()
 
-> **TL;DR** — Run [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) in front of the search box to extract entities from the user's query, then forward them as Coveo Search API **`context`** values. The query pipeline reads `$context.*` to filter, boost, route, and personalize results — turning free text into structured intent.
+> **TL;DR**  Run [`jsclosures/fstguardrails`](https://github.com/jsclosures/fstguardrails) in front of the search box to extract entities from the user's query, then forward them as Coveo Search API **`context`** values. The query pipeline reads `$context.*` to filter, boost, route, and personalize results  turning free text into structured intent.
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 🔎 Overview
 
-Coveo's relevance is strong out of the box, but the Search API has no idea **what kind of thing** the user typed. The string `M8 stainless bolt 25mm` is, to Coveo, just five tokens. To your business it is a **product type**, a **material**, and two **dimensions** — three high-signal facets that should drive both filtering and ranking.
+Coveo's relevance is strong out of the box, but the Search API has no idea **what kind of thing** the user typed. The string `M8 stainless bolt 25mm` is, to Coveo, just five tokens. To your business it is a **product type**, a **material**, and two **dimensions**  three high-signal facets that should drive both filtering and ranking.
 
 `fstguardrails` is a lightweight, browser-friendly entity-detection library built on **finite-state transducers (FSTs)**. It runs in front of the Search API, recognizes the entities you care about, and hands them back as structured data. We then drop that data into the Coveo `context` object so the query pipeline can act on it.
 
@@ -132,11 +132,11 @@ Authorization: Bearer <token>
 
 | Property | Behavior |
 | --- | --- |
-| **Schema** | Free-form key/value pairs — Coveo does not validate. Pick a convention (e.g. `entity_*`) and stick to it. |
+| **Schema** | Free-form key/value pairs  Coveo does not validate. Pick a convention (e.g. `entity_*`) and stick to it. |
 | **Reference syntax** | Available throughout the pipeline as `$context.<key>` in rule conditions, ranking expressions, and ML model selection. |
-| **Analytics** | Logged with the analytics event — context values appear in Usage Analytics. |
+| **Analytics** | Logged with the analytics event  context values appear in Usage Analytics. |
 | **Lifecycle** | Per-request. Send it on every search and every facet refresh. |
-| **Value types** | Strings, numbers, booleans, or arrays of strings. **Keep keys flat — nested objects are not supported.** |
+| **Value types** | Strings, numbers, booleans, or arrays of strings. **Keep keys flat  nested objects are not supported.** |
 
 > [!IMPORTANT]
 > Settle on a naming convention **before** you write your first pipeline rule. Renaming context keys later means coordinating client deploys with pipeline rule edits.
@@ -273,7 +273,7 @@ Once context is on the request, anything in the Coveo Admin Console that support
 
 ### 🔒 Filter rules
 
-Use **hard filters** when an entity is a strong, unambiguous signal — e.g. a recognized product type should restrict the result set to that family.
+Use **hard filters** when an entity is a strong, unambiguous signal  e.g. a recognized product type should restrict the result set to that family.
 
 | Field | Value |
 | --- | --- |
@@ -291,7 +291,7 @@ Multi-valued filter for dimensions (Coveo expands arrays to OR):
 
 ### ⚖️ Ranking expressions
 
-For softer signals, **boost rather than filter**. Materials and standards usually fit here — you want matching items at the top, but not at the cost of a great near-match.
+For softer signals, **boost rather than filter**. Materials and standards usually fit here  you want matching items at the top, but not at the cost of a great near-match.
 
 | Field | Value |
 | --- | --- |
@@ -301,13 +301,13 @@ For softer signals, **boost rather than filter**. Materials and standards usuall
 | **Modifier** | `+200` |
 
 > [!TIP]
-> Stack multiple ranking expressions for cumulative effect — e.g. material `+200`, standard `+150`, brand `+50`.
+> Stack multiple ranking expressions for cumulative effect  e.g. material `+200`, standard `+150`, brand `+50`.
 
 ### 📌 Featured results, thesaurus & triggers
 
-- **Featured results** — When `$context.entity_standard == "din 933"`, pin the canonical landing page for that standard.
-- **Thesaurus** — When `$context.entity_material == "stainless"`, expand the query with `316 304 A2 A4`.
-- **Triggers** — Use `notify`, `redirect`, or `execute` triggers to send the user to a category page when a single high-confidence entity (e.g. a SKU pattern) is detected.
+- **Featured results**  When `$context.entity_standard == "din 933"`, pin the canonical landing page for that standard.
+- **Thesaurus**  When `$context.entity_material == "stainless"`, expand the query with `316 304 A2 A4`.
+- **Triggers**  Use `notify`, `redirect`, or `execute` triggers to send the user to a category page when a single high-confidence entity (e.g. a SKU pattern) is detected.
 
 ### 🤖 ML model selection
 
@@ -360,7 +360,7 @@ This lets you train and route to specialist models that learn from richer querie
 
 #### 4️⃣ Result
 
-The first three results are **M8 × 25mm DIN 933 stainless bolts** from the user's preferred supplier — instead of a long list of any item containing the words "stainless" or "M8".
+The first three results are **M8 × 25mm DIN 933 stainless bolts** from the user's preferred supplier  instead of a long list of any item containing the words "stainless" or "M8".
 
 ---
 
@@ -374,7 +374,7 @@ The first three results are **M8 × 25mm DIN 933 stainless bolts** from the user
 
 - **Don't hide the original query.** Always send the user's raw `q`. Context **augments** relevance; it does not replace lexical matching.
 - **Confidence thresholds.** For regex-based entities (dimensions, SKUs), attach a confidence score and skip injection below a threshold.
-- **Analytics hygiene.** Because context flows into UA, you can build dashboards on `entity_productType` to see which entity types convert best — and feed that back into the gazetteer.
+- **Analytics hygiene.** Because context flows into UA, you can build dashboards on `entity_productType` to see which entity types convert best  and feed that back into the gazetteer.
 - **Locales.** Maintain one gazetteer per supported language and pick the detector based on UI locale before extraction.
 - **Performance.** `fstguardrails` is `O(n)` over query length. Safe to run on every keystroke for query-as-you-type, but only attach context on submit/auto-search to keep analytics clean.
 
@@ -382,11 +382,11 @@ The first three results are **M8 × 25mm DIN 933 stainless bolts** from the user
 
 ## 🔗 References
 
-- 📦 **fstguardrails** — <https://github.com/jsclosures/fstguardrails>
-- 📘 **Coveo Search API – Query Parameters** — <https://docs.coveo.com/en/13/>
-- 📘 **Coveo Query Pipeline rules** — <https://docs.coveo.com/en/1450/>
-- 📘 **Coveo Headless `Context` controller** — <https://docs.coveo.com/en/headless/latest/reference/search/controllers/context/>
-- 📘 **Using `$context` in rule conditions** — <https://docs.coveo.com/en/1961/>
+- 📦 **fstguardrails**  <https://github.com/jsclosures/fstguardrails>
+- 📘 **Coveo Search API – Query Parameters**  <https://docs.coveo.com/en/13/>
+- 📘 **Coveo Query Pipeline rules**  <https://docs.coveo.com/en/1450/>
+- 📘 **Coveo Headless `Context` controller**  <https://docs.coveo.com/en/headless/latest/reference/search/controllers/context/>
+- 📘 **Using `$context` in rule conditions**  <https://docs.coveo.com/en/1961/>
 
 ---
 
