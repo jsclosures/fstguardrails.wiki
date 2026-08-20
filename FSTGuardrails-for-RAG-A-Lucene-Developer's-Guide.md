@@ -1,4 +1,4 @@
-# FSTGuardrails for RAG — A Lucene Developer's Guide
+# FSTGuardrails for RAG  A Lucene Developer's Guide
 
 > A deterministic, sub-millisecond, dictionary-driven guardrails + normalization layer for any Retrieval-Augmented Generation pipeline, built on the Apache Lucene 9.10 Finite State Transducer.
 
@@ -6,11 +6,11 @@
 
 ## 1. Why this page exists
 
-Most RAG architecture diagrams jump straight from "user query" to "embedding model" to "vector store" to "LLM." That picture is missing a layer that anyone who has actually shipped a RAG system in production ends up building — usually twice, usually badly:
+Most RAG architecture diagrams jump straight from "user query" to "embedding model" to "vector store" to "LLM." That picture is missing a layer that anyone who has actually shipped a RAG system in production ends up building  usually twice, usually badly:
 
 A **fast, deterministic, dictionary-aware text scanner** that runs *before* embeddings and *before* the LLM, on every query and every ingested document.
 
-FSTGuardrails is that layer. It uses the same data structure that powers Lucene's suggester, synonym filter, and the venerable Solr Text Tagger — the **FST (Finite State Transducer)** — and exposes it as a tiny standalone service (HTTP, MCP, REPL, or library).
+FSTGuardrails is that layer. It uses the same data structure that powers Lucene's suggester, synonym filter, and the venerable Solr Text Tagger  the **FST (Finite State Transducer)**  and exposes it as a tiny standalone service (HTTP, MCP, REPL, or library).
 
 This wiki page is written for the audience that benefits most: **Lucene / search engineers** who are now being asked to bolt RAG onto an existing search stack, and who are looking for the boring-but-correct primitives to do it with.
 
@@ -66,7 +66,7 @@ Given a dictionary of phrases (loaded from CSV files at startup) FSTGuardrails w
 | `type`     | The dictionary the match came from (CSV filename)            |
 | `output`   | Canonical / normalized form (e.g. `STATUS`, `APACHELUCENE`)  |
 
-Crucially, it does this in a **single forward arc-walk** over the input — no regex backtracking, no per-phrase hash lookups, no nested loops over the dictionary. The FST is the dictionary.
+Crucially, it does this in a **single forward arc-walk** over the input  no regex backtracking, no per-phrase hash lookups, no nested loops over the dictionary. The FST is the dictionary.
 
 ---
 
@@ -97,7 +97,7 @@ Aho-Corasick is the honest competitor here; the FST wins on memory and on integr
 
 ## 5. RAG use cases, concretely
 
-### 5.1 Intent shortcut — skip the LLM entirely
+### 5.1 Intent shortcut  skip the LLM entirely
 
 The cheapest LLM call is the one you don't make.
 
@@ -125,7 +125,7 @@ Your gateway sees `output:"STATUS"` and routes directly to your order-status han
 
 `data/offensive_en.csv` is bundled. You add your own redaction lists (`data/pii_email_local_parts.csv`, `data/internal_codenames.csv`, …).
 
-The FST runs over the user message *and* the LLM's draft response. Any match in `type=offensive_en` or `type=pii_*` is blocked or redacted before the response leaves your service. Because it's deterministic, you can prove which rule fired and where in the text — auditors love this; embedding-based classifiers cannot give you that.
+The FST runs over the user message *and* the LLM's draft response. Any match in `type=offensive_en` or `type=pii_*` is blocked or redacted before the response leaves your service. Because it's deterministic, you can prove which rule fired and where in the text  auditors love this; embedding-based classifiers cannot give you that.
 
 ### 5.3 Entity normalization for the retriever
 
@@ -164,7 +164,7 @@ FSTGuardrails ships four runtimes from the same fat JAR:
 
 The HTTP endpoint supports two response shapes (`format=simple` and `format=solr`), which matters if you're already running a Solr Text Tagger and want to swap the implementation underneath without changing the clients.
 
-### 6.1 HTTP — the simplest integration
+### 6.1 HTTP  the simplest integration
 
 ```bash
 curl "http://localhost:8080/tag?text=Ada+Lovelace+uses+Apache+Lucene+in+New+York+City"
@@ -182,7 +182,7 @@ curl "http://localhost:8080/tag?text=Ada+Lovelace+uses+Apache+Lucene+in+New+York
 }
 ```
 
-### 6.2 MCP — let the LLM call it as a tool
+### 6.2 MCP  let the LLM call it as a tool
 
 Add to `claude_desktop_config.json`:
 
@@ -200,9 +200,9 @@ Add to `claude_desktop_config.json`:
 
 The LLM now has a `tag` tool. You can let it decide when normalization is needed (cheap models do this reliably) or you can call the tool yourself before prompting and inject the results into the system prompt.
 
-### 6.3 Library — for the hot path
+### 6.3 Library  for the hot path
 
-For the lowest possible latency, embed `TextTagger` directly. No JSON serialization, no HTTP, no process boundary — just an arc-walk over a string.
+For the lowest possible latency, embed `TextTagger` directly. No JSON serialization, no HTTP, no process boundary  just an arc-walk over a string.
 
 ---
 
@@ -212,7 +212,7 @@ This is the part most people get wrong, so it deserves its own section.
 
 ### 7.1 One CSV per type
 
-Filename = `type`. So `intent.csv` produces matches with `type:"intent"`. `offensive_en.csv` produces `type:"offensive_en"`. Keep types granular — it's much easier to filter, weight, and audit downstream when you have `pii_email`, `pii_phone`, `pii_ssn` than one giant `pii` bucket.
+Filename = `type`. So `intent.csv` produces matches with `type:"intent"`. `offensive_en.csv` produces `type:"offensive_en"`. Keep types granular  it's much easier to filter, weight, and audit downstream when you have `pii_email`, `pii_phone`, `pii_ssn` than one giant `pii` bucket.
 
 ### 7.2 First column is the phrase, optional `action` column is the canonical output
 
@@ -231,9 +231,9 @@ The temptation is to throw every term from a Wikipedia category dump into a CSV.
 
 The library supports incremental dictionary updates (see demo section 6 in `App.java`). For RAG pipelines, the right cadence is usually:
 
-- **Intents, offensive, PII** — manual review, weekly or per-incident.
-- **Products / SKUs / entities** — nightly job from your authoritative catalog DB.
-- **Topics / taxonomies** — whenever the taxonomy itself changes.
+- **Intents, offensive, PII**  manual review, weekly or per-incident.
+- **Products / SKUs / entities**  nightly job from your authoritative catalog DB.
+- **Topics / taxonomies**  whenever the taxonomy itself changes.
 
 Don't rebuild on every request. Don't rebuild on every document ingest. Batch.
 
@@ -254,9 +254,9 @@ Don't rebuild on every request. Don't rebuild on every document ingest. Batch.
 
 Be honest about the tool's limits:
 
-- **Fuzzy / typo-tolerant matching** — not its job. Use an embedding model, or layer a Levenshtein/Lucene `FuzzyQuery` *after* the FST falls through.
-- **Free-form intent classification with no fixed phrase list** — use a small classifier model. FSTs need a dictionary.
-- **Semantic similarity** — by definition, an exact-match dictionary cannot tell you that `"refund my purchase"` ≈ `"give me my money back"` unless both are in the dictionary.
+- **Fuzzy / typo-tolerant matching**  not its job. Use an embedding model, or layer a Levenshtein/Lucene `FuzzyQuery` *after* the FST falls through.
+- **Free-form intent classification with no fixed phrase list**  use a small classifier model. FSTs need a dictionary.
+- **Semantic similarity**  by definition, an exact-match dictionary cannot tell you that `"refund my purchase"` ≈ `"give me my money back"` unless both are in the dictionary.
 
 The right mental model is: **FSTGuardrails handles the cases you already know about, cheaply and deterministically; the LLM handles the long tail.** That is the entire pitch.
 
