@@ -159,7 +159,7 @@ For an agentic workflow, that context can also be carried forward as versioned m
 
 **Prefer concise, explicit context as an application design pattern—not because it must have the lowest input count, but because it supports completeness, validation, and traceability.**
 
-## 6. What these numbers do—and do not—show
+## 6. What these numbers do and do not show
 
 ### Supported by the files
 
