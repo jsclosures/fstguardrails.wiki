@@ -1,4 +1,4 @@
-# Concise Context, Better Prompts — Making Information Explicit with FSTGuardrails
+# Concise Context, Better Prompts.  Making Information Explicit with FSTGuardrails
 
 > The goal is not the fewest tokens. It is a concise, explicit context block that gives the model the relevant facts without making it infer missing information or extract those facts from the question.
 
