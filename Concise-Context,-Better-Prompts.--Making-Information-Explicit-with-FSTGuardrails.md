@@ -37,7 +37,7 @@ These are **prompt-text token counts under one specified encoding**, not provide
 | No patient-specific context | 352 | Baseline |
 | Separate patient-context section | 469 | +117 tokens / +33.2% |
 | Patient context embedded in the question | 366 | +14 tokens / +4.0% |
-| Concise FST-derived context — illustrative example | 435 | +83 tokens / +23.6% |
+| Concise FST-derived context illustrative example | 435 | +83 tokens / +23.6% |
 
 The inline-context file contains **103 fewer tokens** than the separate-context file: a **22.0% reduction** in prompt-text tokens relative to that file.
 
@@ -45,11 +45,11 @@ The inline-context file contains **103 fewer tokens** than the separate-context 
 
 The inline version's lower count is therefore **not the preferred outcome by itself**. The fourth example retains the supplied facts from the structured version, removes template drafting instructions, and compresses the presentation. It also explicitly marks the information as patient-reported and symptom progression as unspecified.
 
-The FST-derived example uses **435 tokens: 34 fewer than the full template, a 7.2% reduction**. It is longer than the 366-token inline example because it preserves more information and adds provenance and missing-information qualifiers. Its improvement is an explicit, compact representation of the fuller context—not a demonstrated improvement in model answers or measured performance from an actual tagger execution.
+The FST-derived example uses **435 tokens: 34 fewer than the full template, a 7.2% reduction**. It is longer than the 366-token inline example because it preserves more information and adds provenance and missing-information qualifiers. Its improvement is an explicit, compact representation of the fuller context not a demonstrated improvement in model answers or measured performance from an actual tagger execution.
 
 ---
 
-## 2. Variant A — No patient-specific context
+## 2. Variant A No patient-specific context
 
 The question is:
 
@@ -78,7 +78,7 @@ The model may need to ask follow-up questions or provide a more general answer. 
 
 ---
 
-## 3. Variant B — A separate patient-context section
+## 3. Variant B A separate patient-context section
 
 The same question follows a labeled section containing:
 
@@ -112,7 +112,7 @@ More supplied context may support a more specific answer, but these files do not
 
 ---
 
-## 4. Variant C — Context embedded in the question
+## 4. Variant C Context embedded in the question
 
 The question is:
 
@@ -157,7 +157,7 @@ Inline context can work well. Separate context is not inherently more trustworth
 
 For an agentic workflow, that context can also be carried forward as versioned metadata rather than repeatedly inferred from each agent's rewritten prose.
 
-**Prefer concise, explicit context as an application design pattern—not because it must have the lowest input count, but because it supports completeness, validation, and traceability.**
+**Prefer concise, explicit context as an application design pattern not because it must have the lowest input count, but because it supports completeness, validation, and traceability.**
 
 ## 6. What these numbers do and do not show
 
@@ -308,7 +308,7 @@ To isolate **placement**, compare versions containing the exact same facts and c
 3. Keep the question, safety instructions, response format, model, tool configuration, and generation settings constant.
 4. Count the complete input using the target tokenizer.
 5. Run repeated trials and collect provider-reported usage and latency.
-6. Evaluate factual preservation, unsupported assumptions, missing-information handling, and safety—not only length.
+6. Evaluate factual preservation, unsupported assumptions, missing-information handling, and safety not only length.
 7. Include follow-up turns when calculating usage per completed task.
 
 To study the **value of additional information**, run a separate experiment comparing incomplete and complete context. Include a concise, separate context variant as the proposed design and evaluate whether it preserves required facts while reducing unnecessary text. Do not mix that question with a placement-only claim.
@@ -355,18 +355,18 @@ FST-style reduction vs. structured = (469 - 435) / 469 × 100 = 7.2%
 
 **Prefer a concise, explicit context block over leaving relevant facts out or mixing them into the question.**
 
-That is the design recommendation—not a claim that separate context always produces better responses. A few extra input tokens can be worthwhile when they preserve relevant facts and make the workflow easier to validate and audit.
+That is the design recommendation not a claim that separate context always produces better responses. A few extra input tokens can be worthwhile when they preserve relevant facts and make the workflow easier to validate and audit.
 
 The three supplied prompts contain **352**, **469**, and **366** tokens. The added illustrative FST-derived-context prompt contains **435** tokens and preserves the fuller template's supplied facts in canonical fields. These counts measure input size; no live FST execution or model-response experiment has established extraction accuracy or answer-quality improvements.
 
 FSTGuardrails can help recognize the vocabulary used to assemble that context and track it across a workflow. The application must preserve relevant facts, validate their interpretation, and measure actual end-to-end results.
 
-> **Tag first. Make context concise and explicit. Measure usefulness—not just length.**
+> **Tag first. Make context concise and explicit. Measure usefulness not just length.**
 
 ## References
 
 - [FSTGuardrails repository](https://github.com/jsclosures/fstguardrails)
 - [FSTGuardrails wiki](https://github.com/jsclosures/fstguardrails/wiki)
-- [Observe First, Act Deliberately — Context Tracking and Audit with FSTGuardrails](https://github.com/jsclosures/fstguardrails/wiki/Observe-First,-Act-Deliberately--Context-Tracking-and-Audit-with-FSTGuardrails)
+- [Observe First, Act Deliberately Context Tracking and Audit with FSTGuardrails](https://github.com/jsclosures/fstguardrails/wiki/Observe-First,-Act-Deliberately--Context-Tracking-and-Audit-with-FSTGuardrails)
 - Source material: the three user-supplied medical-question prompt files identified in the reproduction example above.
-- Added example: `prompts/medical_question_concise_context.txt` — complete prompt with illustrative FST-derived context and the original safety instructions.
+- Added example: `prompts/medical_question_concise_context.txt` complete prompt with illustrative FST-derived context and the original safety instructions.
